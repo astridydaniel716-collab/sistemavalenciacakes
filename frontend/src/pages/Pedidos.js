@@ -585,7 +585,7 @@ async function guardarPedido(e) {
         }}
     >
         <option value="">Filtrar por estado</option>
-        <option value="Pendiente" disabled>Pendiente</option>
+        <option value="Pendiente">Pendiente</option>
         <option value="En preparación">En preparación</option>
         <option value="Listo para entregar">Listo para entregar</option>
         <option value="Entregado">Entregado</option>
@@ -670,29 +670,33 @@ async function guardarPedido(e) {
         pedido.estado === "Entregado"
     }
     onChange={async (e) => {
-        const nuevoEstado = e.target.value;
+    const nuevoEstado = e.target.value;
 
-        try {
-            const resultado = await pedidosService.actualizarEstado(
-                pedido.idpedido,
-                nuevoEstado
-            );
+    setMensaje('');
+    setError('');
 
-            if (resultado.mensaje) {
-                alert(resultado.mensaje);
-            }
+    try {
+        const resultado = await pedidosService.actualizarEstado(
+            pedido.idpedido,
+            nuevoEstado
+        );
 
-            cargarPedidos();
+        setMensaje(
+            resultado.mensaje || 'Estado del pedido actualizado correctamente.'
+        );
 
-        } catch (error) {
-            console.error("Error al actualizar estado:", error);
+        await cargarPedidos();
 
-            await cargarPedidos();
-            alert(
-                error.message ||
-                "No se pudo actualizar el estado.");
-        }
-    }}
+    } catch (error) {
+        console.error("Error al actualizar estado:", error);
+
+        setError(
+            error.message || "No se pudo actualizar el estado."
+        );
+
+        await cargarPedidos();
+    }
+}}
 >
     {pedido.estado === "Pendiente" && (
         <>

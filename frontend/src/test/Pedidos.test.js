@@ -395,17 +395,55 @@ if (
                SIMULAR CARGA DEL LOGO
             ----------------------------------------- */
             global.Image = class {
-                set src(valor) {
-                    this.width = 100;
-                    this.height = 100;
-                    if (this.onload) {
-                        this.onload();
-                    }
-                }
-            };
-            /* Evitar error de alert de jsdom */
-            global.alert = jest.fn();
-            render(<Pedidos />);
+    constructor() {
+        this.width = 100;
+        this.height = 100;
+        this.naturalWidth = 100;
+        this.naturalHeight = 100;
+    }
+
+    set src(valor) {
+        if (this.onload) {
+            this.onload();
+        }
+    }
+
+    decode() {
+        return Promise.resolve();
+    }
+};
+jest.spyOn(
+    HTMLCanvasElement.prototype,
+    "getContext"
+).mockImplementation(() => ({
+    drawImage: jest.fn(),
+    fillRect: jest.fn(),
+    getImageData: jest.fn(() => {
+        const datos = new Uint8ClampedArray(100 * 100 * 4);
+
+        for (let i = 3; i < datos.length; i += 4) {
+            datos[i] = 255;
+        }
+
+        return { data: datos };
+    })
+}));
+
+jest.spyOn(
+    HTMLCanvasElement.prototype,
+    "toDataURL"
+).mockReturnValue("data:image/jpeg;base64,prueba");
+
+
+/* SIMULAR URL DE IMAGEN */
+URL.createObjectURL = jest.fn(() => "blob:imagen-prueba");
+URL.revokeObjectURL = jest.fn();
+
+/* Evitar error de alert de jsdom */
+global.alert = jest.fn();
+
+render(<Pedidos />);
+            
             /* -----------------------------------------
                ESPERAR PEDIDO
             ----------------------------------------- */

@@ -438,12 +438,18 @@ const eliminarCliente = async (req, res) => {
 
         console.error('Error al eliminar cliente:', error);
 
-        res.status(500).json({
-            mensaje: 'Error al eliminar el cliente'
+       // Cliente con pedidos asociados
+        if (error.code === '23503') {
+            return res.status(409).json({
+                mensaje: 'No se puede eliminar el cliente porque tiene un pedido asociado.'
+            });
+        }
+
+        return res.status(500).json({
+            mensaje: 'Error al eliminar el cliente.'
         });
     }
 };
-
 
 module.exports = {
     crearCliente,

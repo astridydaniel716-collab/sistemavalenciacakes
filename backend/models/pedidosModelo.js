@@ -64,7 +64,7 @@ async calcularDetallePedido(client, detalle) {
             !Number.isSafeInteger(valorExtras) ||
             valorExtras < 0
         ) {
-            throw new Error("El valor de los extras debe ser un entero no negativo.");
+            throw new Error("El valor de los extras no puede ser negativo.");
         }
 
         // Validar descripción y extras
@@ -192,7 +192,7 @@ if (
     anticipo > total
 ) {
     throw new Error(
-        "El anticipo debe ser un entero entre cero y el total del pedido."
+        "El anticipo debe estar entre cero y el total del pedido."
     );
 }
             const saldo = total - anticipo;
@@ -540,7 +540,7 @@ if (
     anticipo > total
 ) {
     throw new Error(
-        "El anticipo debe ser un entero entre cero y el total del pedido."
+        "El anticipo debe estar entre cero y el total del pedido."
     );
 }
 
