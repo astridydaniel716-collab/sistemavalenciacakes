@@ -74,6 +74,8 @@ function Productos() {
     const [formulario, setFormulario] = useState(formularioInicial);
     const [mensaje, setMensaje] = useState('');
     const [error, setError] = useState('');
+    const [mostrarConfirmacion, setMostrarConfirmacion] = useState(false);
+    const [productoAEliminar, setProductoAEliminar] = useState(null);
 
 
     // Cargar productos al iniciar el componente
@@ -232,31 +234,42 @@ async function guardarProducto(e) {
 
 
     // Eliminar producto
-    async function eliminarProducto(id) {
-const confirmar = window.confirm(
-"¿Deseas eliminar este producto?"
-);
-
-if (!confirmar) return;
-
-try {
-    await productoService.eliminar(id);
-
-    setError('');
-    setMensaje('Producto eliminado correctamente.');    
-
-    await cargarProductos();
-
-} catch (error) {
-    console.error("Error al eliminar el producto:", error);
-
-    setError(
-    error.message ||
-    'Error al eliminar el producto.'
-);
+    // Abrir ventana de confirmación
+function eliminarProducto(id) {
+    setProductoAEliminar(id);
+    setMostrarConfirmacion(true);
 }
 
+// Confirmar eliminación
+async function confirmarEliminacion() {
+
+    try {
+
+        await productoService.eliminar(productoAEliminar);
+
+        setError('');
+        setMensaje('Producto eliminado correctamente.');
+
+        setMostrarConfirmacion(false);
+        setProductoAEliminar(null);
+
+        await cargarProductos();
+
+    } catch (error) {
+
+        console.error("Error al eliminar el producto:", error);
+
+        setError(
+            error.message ||
+            'Error al eliminar el producto.'
+        );
+
+        setMostrarConfirmacion(false);
+        setProductoAEliminar(null);
+    }
 }
+
+
 
     // Actualizar datos del formulario
     function manejarCambio(e) {
@@ -613,7 +626,52 @@ try {
 
                 </div>
             )}
+{/* MODAL CONFIRMAR ELIMINACIÓN */}
 
+{mostrarConfirmacion && (
+
+    <div className="modal-overlay">
+
+        <div className="modal-confirmacion">
+
+            <div className="icono-confirmacion">
+                <FaTrash />
+            </div>
+
+            <h2>¿Eliminar producto?</h2>
+
+            <p>
+                ¿Estás seguro de que deseas eliminar este producto?
+            </p>
+
+            <div className="botones-modal">
+
+                <button
+                    type="button"
+                    className="btn-cancelar"
+                    onClick={() => {
+                        setMostrarConfirmacion(false);
+                        setProductoAEliminar(null);
+                    }}
+                >
+                    Cancelar
+                </button>
+
+                <button
+                    type="button"
+                    className="btn-confirmar-eliminar"
+                    onClick={confirmarEliminacion}
+                >
+                    Eliminar
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+)}
         </div>
     );
 }

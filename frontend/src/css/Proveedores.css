@@ -481,6 +481,73 @@
 }
 
 /* =========================
+   MODAL CONFIRMAR ELIMINACIÓN
+========================= */
+
+.modal-confirmacion {
+    width: 100%;
+    max-width: 420px;
+    background: white;
+    border-radius: 18px;
+    padding: 30px;
+    text-align: center;
+    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.15);
+    animation: aparecerModal 0.25s ease;
+}
+
+.icono-confirmacion {
+    width: 65px;
+    height: 65px;
+    margin: 0 auto 18px;
+    border-radius: 50%;
+    background: #fde7ed;
+    color: #c04b73;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 25px;
+}
+
+.modal-confirmacion h2 {
+    color: #765b80;
+    font-size: 21px;
+    margin-bottom: 12px;
+}
+
+.modal-confirmacion p {
+    color: #666;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.btn-confirmar-eliminar {
+    padding: 10px 22px;
+    border: none;
+    border-radius: 25px;
+    background: #f1afc9;
+    color: white;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s ease;
+}
+
+.btn-confirmar-eliminar:hover {
+    background: #c04b73;
+}
+
+@keyframes aparecerModal {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+/* =========================
    RESPONSIVE
 ========================= */
 

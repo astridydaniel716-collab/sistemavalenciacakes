@@ -32,6 +32,8 @@ function Proveedores() {
 
     const [proveedorDetalle, setProveedorDetalle] = useState(null);
     const [mostrarDetalle, setMostrarDetalle] = useState(false);
+    const [mostrarConfirmacion, setMostrarConfirmacion] = useState(false);
+    const [proveedorAEliminar, setProveedorAEliminar] = useState(null);
 
 
     // Cargar Proveedores al entrar al módulo
@@ -237,30 +239,35 @@ const guardarProveedor = async (e) => {
 
 
     // Eliminar Proveedor
-    const eliminar = async (id) => {
+    // Abrir ventana de confirmación
+const eliminar = (id) => {
+    setProveedorAEliminar(id);
+    setMostrarConfirmacion(true);
+};
 
-        const confirmar = window.confirm(
-            '¿Está seguro de que desea eliminar este Proveedor?'
-        );
+// Confirmar eliminación
+const confirmarEliminacion = async () => {
 
-        if (!confirmar) {
-            return;
-        }
+    try {
 
-        try {
+        await eliminarProveedor(proveedorAEliminar);
 
-            await eliminarProveedor(id);
+        setMensaje('Proveedor eliminado correctamente.');
+        setError('');
 
-            setMensaje('Proveedor eliminado correctamente.');
+        setMostrarConfirmacion(false);
+        setProveedorAEliminar(null);
 
-            await cargarProveedores();
+        await cargarProveedores();
 
-        } catch (error) {
+    } catch (error) {
 
-            setError(error.message);
-        }
-    };
+        setError(error.message);
 
+        setMostrarConfirmacion(false);
+        setProveedorAEliminar(null);
+    }
+};
 
     return (
 
@@ -650,6 +657,52 @@ const guardarProveedor = async (e) => {
                     onClick={() => setMostrarDetalle(false)}
                 >
                     Cerrar
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+)}
+{/* MODAL CONFIRMAR ELIMINACIÓN */}
+
+{mostrarConfirmacion && (
+
+    <div className="modal-overlay">
+
+        <div className="modal-confirmacion">
+
+            <div className="icono-confirmacion">
+                <FaTrash />
+            </div>
+
+            <h2>¿Eliminar proveedor?</h2>
+
+            <p>
+                ¿Estás seguro de que deseas eliminar este proveedor?
+            </p>
+
+            <div className="modal-botones">
+
+                <button
+                    type="button"
+                    className="btn-cancelar"
+                    onClick={() => {
+                        setMostrarConfirmacion(false);
+                        setProveedorAEliminar(null);
+                    }}
+                >
+                    Cancelar
+                </button>
+
+                <button
+                    type="button"
+                    className="btn-confirmar-eliminar"
+                    onClick={confirmarEliminacion}
+                >
+                    Eliminar
                 </button>
 
             </div>

@@ -58,6 +58,8 @@ const formatearFecha = (fecha) => {
     const [mostrarHistorial, setMostrarHistorial] = useState(false);
     const [clienteHistorial, setClienteHistorial] = useState(null);
     const [cargandoHistorial, setCargandoHistorial] = useState(false);
+    const [mostrarConfirmacion, setMostrarConfirmacion] = useState(false);
+    const [clienteAEliminar, setClienteAEliminar] = useState(null);
 
 
     // Cargar clientes al entrar al módulo
@@ -278,30 +280,32 @@ const abrirPedidoDesdeHistorial = (idpedido) => {
 
 
     // Eliminar cliente
-    const eliminar = async (id) => {
+    // Abrir ventana de confirmación
+const eliminar = (id) => {
+    setClienteAEliminar(id);
+    setMostrarConfirmacion(true);
+};
 
-        const confirmar = window.confirm(
-            '¿Está seguro de que desea eliminar este cliente?'
-        );
+// Confirmar eliminación
+const confirmarEliminacion = async () => {
+    try {
+        await eliminarCliente(clienteAEliminar);
 
-        if (!confirmar) {
-            return;
-        }
+        setMensaje('Cliente eliminado correctamente.');
+        setError('');
 
-        try {
+        setMostrarConfirmacion(false);
+        setClienteAEliminar(null);
 
-            await eliminarCliente(id);
+        await cargarClientes();
 
-            setMensaje('Cliente eliminado correctamente.');
+    } catch (error) {
+        setError(error.message);
 
-            await cargarClientes();
-
-        } catch (error) {
-
-            setError(error.message);
-        }
-    };
-
+        setMostrarConfirmacion(false);
+        setClienteAEliminar(null);
+    }
+};
 
     return (
 
@@ -809,8 +813,55 @@ const abrirPedidoDesdeHistorial = (idpedido) => {
     </div>
 
 )}
+{/* MODAL CONFIRMAR ELIMINACIÓN */}
+
+{mostrarConfirmacion && (
+
+    <div className="modal-overlay">
+
+        <div className="modal-confirmacion">
+
+            <div className="icono-confirmacion">
+                <FaTrash />
+            </div>
+
+            <h2>¿Eliminar cliente?</h2>
+
+            <p>
+                ¿Estás seguro de que deseas eliminar este cliente?
+            </p>
+
+            <div className="modal-botones">
+
+                <button
+                    type="button"
+                    className="btn-cancelar"
+                    onClick={() => {
+                        setMostrarConfirmacion(false);
+                        setClienteAEliminar(null);
+                    }}
+                >
+                    Cancelar
+                </button>
+
+                <button
+                    type="button"
+                    className="btn-confirmar-eliminar"
+                    onClick={confirmarEliminacion}
+                >
+                    Eliminar
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+)}
         </div>
     );
+    
 }
 
 
